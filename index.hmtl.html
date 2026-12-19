@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yellow Jack Bar – Order Cart</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d1a16;--mute:#6b645a;--line:#ddd6c8;--accent:#c47a00;--accent-ink:#fff;--danger:#b3261e;--ok:#1f7a3d}
+@media (prefers-color-scheme:dark){:root{--bg:#16130f;--card:#201c16;--ink:#f2ece1;--mute:#a79d8c;--line:#3a3328;--accent:#f0a020;--accent-ink:#1a1204;--danger:#ff7b72;--ok:#59d08a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:22px 20px 6px;max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;color:var(--mute)}
+.layout{max-width:1100px;margin:0 auto;padding:16px 20px 40px;display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+h2{font-size:15px;margin:22px 0 8px;color:var(--mute);font-weight:600}
+h2:first-child{margin-top:0}
+.list{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .n{flex:1;font-weight:600}
+.item .n small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.item .p{font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.add{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+.add:active{transform:scale(.97)}
+.cart{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.cart h2{margin:0 0 10px;color:var(--ink);font-size:20px}
+.line{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.line .t{font-variant-numeric:tabular-nums;min-width:60px;text-align:right}
+.q{display:flex;align-items:center;gap:4px}
+.q button{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;line-height:1}
+.q button:hover{border-color:var(--accent)}
+.q input{width:52px;height:30px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;padding:0 4px}
+.x{background:none;border:0;color:var(--danger);font-size:13px;padding:2px 0;text-align:left}
+.empty{color:var(--mute);padding:10px 0}
+.sum{margin-top:10px;border-top:2px solid var(--line);padding-top:10px}
+.r{display:flex;justify-content:space-between;padding:3px 0;font-variant-numeric:tabular-nums}
+.r.d{color:var(--ok)}
+.r.tot{font-size:24px;font-weight:700;padding-top:8px}
+.disc{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:12px}
+.disc legend{padding:0 6px;font-weight:600;font-size:14px}
+.f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+.f input[type=number],.f select{width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.clear{margin-top:12px;width:100%;padding:9px;border-radius:8px;border:1px solid var(--danger);background:transparent;color:var(--danger);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Yellow Jack Bar – Order Cart</h1>
+  <p>Add items, change quantities, and control the discount on the right.</p>
+</header>
+
+<div class="layout">
+  <main id="menu"></main>
+
+  <aside class="cart" aria-live="polite">
+    <h2>Cart <span id="count" style="color:var(--mute);font-weight:400;font-size:15px"></span></h2>
+    <div id="lines"></div>
+
+    <div class="sum">
+      <div class="r"><span>Subtotal</span><span id="sub">$0</span></div>
+      <div class="r d" id="aRow" hidden><span>Bulk discount (20+ items, 20%)</span><span id="aAmt"></span></div>
+      <div class="r d" id="dRow" hidden><span id="dLbl"></span><span id="dAmt"></span></div>
+      <div class="r d" id="wRow" hidden><span id="wLbl"></span><span id="wAmt"></span></div>
+      <div class="r tot"><span>Total</span><span id="tot">$0</span></div>
+    </div>
+
+    <fieldset class="disc">
+      <legend>Discounts</legend>
+      <p class="note" id="status" style="margin:0 0 8px"></p>
+      <div class="f"><label for="pct">Extra discount %</label><input id="pct" type="number" min="0" max="100" step="1" value="0"></div>
+      <p class="note">The extra discount is always available and stacks with the automatic 20% at 20+ items.</p>
+      <div class="f"><label for="fw">Free water with each food item</label><input id="fw" type="checkbox"></div>
+    </fieldset>
+
+    <button class="clear" id="clear" type="button">Clear cart</button>
+  </aside>
+</div>
+
+<script>
+const MENU=[
+ {cat:"Signature",items:[{id:"potato",n:"Loaded Baked Potato",p:725,s:"27 Hunger · 55 oz",food:1}]},
+ {cat:"Mains",items:[
+  {id:"mega",n:"AppleJack Mega",p:550,s:"34 Hunger · 42 oz",food:1},
+  {id:"burger",n:"AppleJack Burger",p:400,s:"22 Hunger · 28 oz",food:1},
+  {id:"garlic",n:"Garlic Smash Burger",p:380,s:"23 Hunger · 25 oz",food:1}]},
+ {cat:"Sides",items:[{id:"nachos",n:"Loaded Nachos",p:350,s:"14 Hunger · 20 oz",food:1}]},
+ {cat:"Drinks",items:[
+  {id:"water",n:"Water",p:6},
+  {id:"jack",n:"Spiked Jack",p:150},
+  {id:"lemon",n:"Spiked Lemonade",p:150},
+  {id:"rush",n:"Midnight Rush",p:150}]},
+ {cat:"Desserts & Treats",items:[
+  {id:"ice",n:"Ice Cream",p:200,food:1},
+  {id:"yogurt",n:"Yogurt",p:150,food:1},
+  {id:"shake",n:"Milkshakes",p:250,food:1}]}
+];
+const byId={}, cart={};
+const $=id=>document.getElementById(id);
+const money=n=>"$"+(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
+
+const menu=$("menu");
+MENU.forEach(c=>{
+  const h=document.createElement("h2"); h.textContent=c.cat; menu.appendChild(h);
+  const l=document.createElement("div"); l.className="list";
+  c.items.forEach(i=>{
+    byId[i.id]=i;
+    const d=document.createElement("div"); d.className="item";
+    d.innerHTML='<div class="n"></div><div class="p"></div><button class="add" type="button">Add</button>';
+    const n=d.querySelector(".n"); n.textContent=i.n;
+    if(i.s){const s=document.createElement("small"); s.textContent=i.s; n.appendChild(s);}
+    d.querySelector(".p").textContent=money(i.p);
+    const b=d.querySelector(".add"); b.setAttribute("aria-label","Add "+i.n+" to cart");
+    b.onclick=()=>{cart[i.id]=(cart[i.id]||0)+1;render()};
+    l.appendChild(d);
+  });
+  menu.appendChild(l);
+});
+
+$("lines").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]"); if(!b) return;
+  const id=b.dataset.id, a=b.dataset.a;
+  if(a==="inc") cart[id]++;
+  else if(a==="dec"){cart[id]--; if(cart[id]<=0) delete cart[id];}
+  else delete cart[id];
+  render();
+});
+$("lines").addEventListener("change",e=>{
+  const inp=e.target.closest("input[data-id]"); if(!inp) return;
+  const n=Math.floor(Number(inp.value));
+  if(!(n>0)) delete cart[inp.dataset.id]; else cart[inp.dataset.id]=n;
+  render();
+});
+$("clear").onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);render()};
+["pct","fw"].forEach(id=>$(id).addEventListener("input",render));
+
+function render(){
+  let sub=0,count=0,food=0,html="";
+  Object.keys(cart).forEach(id=>{
+    const i=byId[id],q=cart[id];
+    sub+=i.p*q; count+=q; if(i.food) food+=q;
+    html+='<div class="line"><div><div></div><button class="x" data-a="rm" data-id="'+id+'" type="button">Remove</button></div>'+
+      '<div class="q"><button data-a="dec" data-id="'+id+'" type="button" aria-label="Fewer">−</button><input type="number" min="0" step="1" value="'+q+'" data-id="'+id+'" aria-label="Quantity"><button data-a="inc" data-id="'+id+'" type="button" aria-label="More">+</button></div>'+
+      '<div class="t">'+money(i.p*q)+'</div></div>';
+  });
+  $("lines").innerHTML=html||'<div class="empty">Your cart is empty.</div>';
+  // fill item names safely
+  [...$("lines").querySelectorAll(".line")].forEach((row,idx)=>{row.firstChild.firstChild.textContent=byId[Object.keys(cart)[idx]].n});
+  $("count").textContent=count?"("+count+" item"+(count>1?"s":"")+")":"";
+
+  const pct=Math.min(100,Math.max(0,parseFloat($("pct").value)||0));
+  const autoOn=count>=20, autoPct=autoOn?20:0;
+  const autoAmt=sub*autoPct/100;
+  const extraAmt=sub*pct/100;
+  const disc=Math.min(sub,autoAmt+extraAmt);
+  const freeW=$("fw").checked?Math.min(cart.water||0,food):0;
+  const wCredit=freeW*byId.water.p;
+
+  $("sub").textContent=money(sub);
+  $("aRow").hidden=!autoOn||!sub; $("aAmt").textContent="−"+money(autoAmt);
+  $("dRow").hidden=!(pct>0&&sub); $("dLbl").textContent="Extra discount ("+pct+"%)"; $("dAmt").textContent="−"+money(extraAmt);
+  $("wRow").hidden=!freeW; $("wLbl").textContent="Free water ×"+freeW; $("wAmt").textContent="−"+money(wCredit);
+  $("tot").textContent=money(Math.max(0,sub-disc-wCredit));
+
+  $("status").textContent=autoOn?"20% bulk discount applied automatically (20+ items)."
+    :(20-count)+" more item"+(20-count>1?"s":"")+" for the automatic 20% discount.";
+}
+render();
+</script>
+</body>
+</html>
